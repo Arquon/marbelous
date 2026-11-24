@@ -5,7 +5,7 @@ interface HeaderProps {}
 
 export const Header = ({}: HeaderProps) => {
    return (
-      <header className="sticky top-0 w-full z-2">
+      <header className="sticky top-0 w-full z-4">
          <div className="h-17.5 w-full">
             <div className="max-md:hidden w-full h-full">
                <DesktopNavigation />
