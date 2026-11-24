@@ -23,11 +23,7 @@ const nextConfig: NextConfig = {
       },
    },
    images: {
-      remotePatterns: [
-         // new URL("https://optim.tildacdn.com/**"),
-         new URL("https://optim.tildacdn.com/**"),
-         new URL(process.env.IMAGE_BUCKET + "/**"),
-      ],
+      remotePatterns: [new URL(process.env.IMAGE_BUCKET + "/**")],
       qualities: [100, 75],
    },
    output: "standalone",
