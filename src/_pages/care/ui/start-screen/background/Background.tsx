@@ -1,5 +1,5 @@
 import { CareImage } from "@/shared/assets";
-import { BackgroundAppear } from "@/shared/ui";
+import { BackgroundAppear } from "@/shared/ui/client";
 import Image from "next/image";
 
 interface BackgroundProps {}

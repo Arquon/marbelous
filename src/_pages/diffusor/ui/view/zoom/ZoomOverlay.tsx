@@ -17,7 +17,7 @@ export const ZoomOverlay = ({ handleNext, handlePrev, onClose }: ZoomOverlayProp
 
    return (
       <>
-         <div className={clsx("fixed inset-0 z-10", animationClassName)}>
+         <div className={clsx("fixed inset-0 z-10 contents", animationClassName)}>
             <SwiperNavigation className={clsx("left-20", navigationButtonClassName)} direction="prev" onClick={handlePrev} />
             <SwiperNavigation className={clsx("right-20", navigationButtonClassName)} direction="next" onClick={handleNext} />
 
