@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 import type { ImageWithBlurDataURL } from "@/shared/lib";
 import { DiffusorSwiper } from "./DiffusorSwiper";
 import { DiffusorSwiperZoom } from "./zoom/DiffusorSwiperZoom";
+import type Swiper from "swiper";
 
 interface DiffusorSwiperProps {
    images: ImageWithBlurDataURL[];
@@ -13,6 +14,8 @@ interface DiffusorSwiperProps {
 export const DiffusorView = ({ images }: DiffusorSwiperProps) => {
    const defaultWrapperRef = useRef<HTMLDivElement>(null);
    const zoomWrapperRef = useRef<HTMLDivElement>(null);
+
+   const mainSwiperRef = useRef<Swiper>(null);
 
    const [isZoomEnabled, setIsZoomEnabled] = useState(false);
 
@@ -28,8 +31,15 @@ export const DiffusorView = ({ images }: DiffusorSwiperProps) => {
 
    return (
       <>
-         <DiffusorSwiper enableZoom={enableZoom} images={images} refs={{ defaultWrapperRef, zoomWrapperRef }} />
-         {isZoomEnabled && <DiffusorSwiperZoom disableZoom={disableZoom} images={images} refs={{ defaultWrapperRef, zoomWrapperRef }} />}
+         <DiffusorSwiper enableZoom={enableZoom} images={images} refs={{ defaultWrapperRef, zoomWrapperRef }} swiperRef={mainSwiperRef} />
+         {isZoomEnabled && (
+            <DiffusorSwiperZoom
+               disableZoom={disableZoom}
+               images={images}
+               refs={{ defaultWrapperRef, zoomWrapperRef }}
+               mainSwiperRef={mainSwiperRef}
+            />
+         )}
       </>
    );
 };

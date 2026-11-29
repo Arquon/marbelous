@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import type { RefObject } from "react";
 import { useRef } from "react";
 import { SwiperNavigation } from "./SwiperNavigation";
@@ -13,6 +12,7 @@ import "swiper/css/effect-fade";
 
 import type { ImageWithBlurDataURL } from "@/shared/lib";
 import { SwiperGallery } from "./SwiperGallery";
+import { BlurImage } from "@/shared/ui/client";
 
 interface DiffusorSwiperProps {
    images: ImageWithBlurDataURL[];
@@ -20,40 +20,34 @@ interface DiffusorSwiperProps {
       defaultWrapperRef: RefObject<HTMLDivElement | null>;
       zoomWrapperRef: RefObject<HTMLDivElement | null>;
    };
+   swiperRef: RefObject<SwiperInstance | null>;
    enableZoom: () => void;
 }
 
-export const DiffusorSwiper = ({ images, refs, enableZoom }: DiffusorSwiperProps) => {
-   const swiperRef = useRef<SwiperInstance>(null);
+export const DiffusorSwiper = ({ images, refs, swiperRef, enableZoom }: DiffusorSwiperProps) => {
    const { defaultWrapperRef } = refs;
 
    const handlePrev = () => swiperRef.current?.slidePrev();
    const handleNext = () => swiperRef.current?.slideNext();
 
+   const initSwiper = (swiper: SwiperInstance) => {
+      swiperRef.current = swiper;
+   };
+
    return (
       <>
          <div className="w-full h-full" ref={defaultWrapperRef}>
-            <Swiper
-               className="w-full h-full"
-               modules={[EffectFade]}
-               loop
-               effect="fade"
-               slidesPerView={1}
-               onSwiper={(swiper) => (swiperRef.current = swiper)}
-            >
+            <Swiper className="w-full h-full" modules={[EffectFade]} loop effect="fade" slidesPerView={1} onSwiper={initSwiper}>
                {images.map((img) => (
                   <SwiperSlide className="w-full h-full" key={img.src}>
-                     <Image
-                        src={img.src}
+                     <BlurImage
                         blurDataURL={img.blurDataURL}
-                        placeholder="blur"
-                        sizes="(max-width: 1024px) 100vw, 760px"
+                        src={img.src}
+                        sizes="100vw"
                         className="h-full w-full object-cover cursor-zoom-in"
                         alt="Diffusor"
                         loading="eager"
-                        width={800}
-                        height={600}
-                        onClick={enableZoom}
+                        onClick={() => enableZoom()}
                      />
                   </SwiperSlide>
                ))}

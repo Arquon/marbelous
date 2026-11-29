@@ -6,26 +6,30 @@ import { ZoomOverlay } from "./ZoomOverlay";
 import type { RefObject } from "react";
 import { useLayoutEffect, useRef } from "react";
 import type SwiperInstance from "swiper";
-import Image from "next/image";
 import type { ImageWithBlurDataURL } from "@/shared/lib";
+import { BlurImage } from "@/shared/ui/client";
 
 interface SwiperZoomProps {
    images: ImageWithBlurDataURL[];
    disableZoom: () => void;
+   mainSwiperRef: RefObject<SwiperInstance | null>;
    refs: {
       defaultWrapperRef: RefObject<HTMLDivElement | null>;
       zoomWrapperRef: RefObject<HTMLDivElement | null>;
    };
 }
 
-export const DiffusorSwiperZoom = ({ images, refs, disableZoom }: SwiperZoomProps) => {
+export const DiffusorSwiperZoom = ({ images, refs, mainSwiperRef, disableZoom }: SwiperZoomProps) => {
    const swiperRef = useRef<SwiperInstance>(null);
    const containerRef = useRef<HTMLDivElement>(null);
 
    const { defaultWrapperRef, zoomWrapperRef } = refs;
 
    const handlePrev = () => swiperRef.current?.slidePrev();
-   const handleNext = () => swiperRef.current?.slideNext();
+   const handleNext = () => {
+      console.log("handleNext", swiperRef.current);
+      swiperRef.current?.slideNext();
+   };
 
    useLayoutEffect(() => {
       if (!defaultWrapperRef.current || !zoomWrapperRef.current) return;
@@ -63,7 +67,9 @@ export const DiffusorSwiperZoom = ({ images, refs, disableZoom }: SwiperZoomProp
    }, [defaultWrapperRef, zoomWrapperRef]);
 
    const onClose = () => {
-      if (!defaultWrapperRef.current || !zoomWrapperRef.current || !containerRef.current) return;
+      if (!defaultWrapperRef.current || !zoomWrapperRef.current || !containerRef.current || !mainSwiperRef.current) return;
+
+      mainSwiperRef.current.slideToLoop(swiperRef.current?.realIndex);
 
       const defaultWrapperEl = defaultWrapperRef.current;
       const zoomWrapperEl = zoomWrapperRef.current;
@@ -100,34 +106,32 @@ export const DiffusorSwiperZoom = ({ images, refs, disableZoom }: SwiperZoomProp
       });
 
       zoomWrapperAnimation.addEventListener("finish", () => {
-         disableZoom();
+         if (swiperRef.current) {
+            disableZoom();
+         }
       });
+   };
+
+   const swiperInit = (swiper: SwiperInstance) => {
+      swiper.slideToLoop(mainSwiperRef.current?.realIndex);
+      swiperRef.current = swiper;
    };
 
    return (
       <ZoomContainer containerRef={containerRef}>
          <ZoomOverlay handleNext={handleNext} handlePrev={handlePrev} onClose={onClose} />
          <div className="w-[min(100cqw,calc(100cqh*4/3))] aspect-[4/3]" ref={zoomWrapperRef}>
-            <Swiper
-               className="h-full w-full"
-               modules={[EffectFade]}
-               loop
-               effect="fade"
-               slidesPerView={1}
-               onSwiper={(swiper) => (swiperRef.current = swiper)}
-            >
+            <Swiper className="h-full w-full" modules={[EffectFade]} loop effect="fade" slidesPerView={1} onSwiper={swiperInit}>
                {images.map((img) => (
                   <SwiperSlide className="w-full h-full" key={img.src}>
-                     <Image
+                     <BlurImage
                         src={img.src}
                         blurDataURL={img.blurDataURL}
-                        placeholder="blur"
                         sizes="100vw"
                         className="object-cover w-full h-full"
                         alt="Diffusor"
                         loading="eager"
-                        width={800}
-                        height={600}
+                        fill
                      />
                   </SwiperSlide>
                ))}

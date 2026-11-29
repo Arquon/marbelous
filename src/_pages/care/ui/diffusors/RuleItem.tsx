@@ -1,4 +1,4 @@
-import { Appear } from "@/shared/ui";
+import { Appear } from "@/shared/ui/client";
 import type { ReactNode } from "react";
 
 interface RuleItemProps {
