@@ -1,5 +1,5 @@
 import { CrossIcon } from "@/shared/assets";
-import { SwiperNavigation } from "./SwiperNavigation";
+import { SwiperNavigation } from "../SwiperNavigation";
 import clsx from "clsx";
 
 interface ZoomOverlayProps {
