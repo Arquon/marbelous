@@ -42,7 +42,12 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
    return (
       <html lang="en" className={`${myFont.className} h-full antialiased`}>
-         <body className="min-h-full flex flex-col">{children}</body>
+         <body className="min-h-full flex flex-col">
+            <div className="isolate" id="app-root">
+               {children}
+            </div>
+            <div className="isolate" id="modal-root"></div>
+         </body>
       </html>
    );
 }

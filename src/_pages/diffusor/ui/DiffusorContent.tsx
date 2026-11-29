@@ -1,9 +1,9 @@
 import { diffusorService } from "@/entities/diffusor";
 import { DiffusorInformation } from "./DiffusorInformation";
-import { DiffusorSwiper } from "./swiper/DiffusorSwiper";
 import { notFound } from "next/navigation";
 import { getBlurDataURL } from "@/shared/lib/server";
 import { createSupabaseClient } from "@/shared/api";
+import { DiffusorView } from "./swiper/DiffusorView";
 
 type Props = {
    params: Promise<{ id: string }>;
@@ -33,7 +33,7 @@ export const DiffusorContent = async ({ params }: Props) => {
 
    return (
       <div className="flex gap-10 max-lg:flex-col">
-         <DiffusorSwiper images={diffusorImages} />
+         <DiffusorView images={diffusorImages} />
          <DiffusorInformation diffusor={diffusorDetailed} />
       </div>
    );
