@@ -59,3 +59,4 @@ jobs:
               revision-container-port: 8080
               revision-env: |
                  REVALIDATE_SECRET=${{ secrets.REVALIDATE_SECRET }}
+                 DISABLE_INDEXING=true

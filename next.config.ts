@@ -27,6 +27,23 @@ const nextConfig: NextConfig = {
       qualities: [100, 75],
    },
    output: "standalone",
+   async headers() {
+      if (process.env.DISABLE_INDEXING !== "true") {
+         return [];
+      }
+
+      return [
+         {
+            source: "/:path*",
+            headers: [
+               {
+                  key: "X-Robots-Tag",
+                  value: "noindex, nofollow, noarchive",
+               },
+            ],
+         },
+      ];
+   },
 };
 
 export default nextConfig;
