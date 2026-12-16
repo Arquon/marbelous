@@ -1,6 +1,6 @@
 services:
    web:
-      container_name: marbelous:latest
+      container_name: marbelous
       build:
          context: .
          dockerfile: Dockerfile

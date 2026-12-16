@@ -1,4 +1,4 @@
-name: Build and Deploy to YC
+name: Build and Deploy to TimeWeb production
 
 on:
    push:
@@ -7,22 +7,24 @@ on:
 jobs:
    build-and-push:
       runs-on: ubuntu-latest
+      environment: production
+
       steps:
          - name: Checkout code
-           uses: actions/checkout@v4
+           uses: actions/checkout@v7
 
          - name: Set up Docker Buildx
-           uses: docker/setup-buildx-action@v3
+           uses: docker/setup-buildx-action@v4
 
          - name: Login to Yandex Cloud Registry
-           uses: docker/login-action@v3
+           uses: docker/login-action@v4
            with:
               registry: registry.yandexcloud.net
               username: api_key
               password: ${{ secrets.YC_API_KEY  }}
 
          - name: Build and push Docker image
-           uses: docker/build-push-action@v6
+           uses: docker/build-push-action@v7
            env:
               BUILD_ENV_DATA: ${{ secrets.ENV_FILE }}
            with:
@@ -36,19 +38,26 @@ jobs:
                  registry.yandexcloud.net/${{secrets.YC_REGISTRY_ID}}/marbelous:${{ github.sha }}
               secret-envs: |
                  build_env=BUILD_ENV_DATA
+   deploy:
+      runs-on: ubuntu-latest
+      environment: production
+      needs: [build-and-push]
+
+      steps:
          - name: Trigger Timeweb App Redeploy
            env:
               APP_ID: ${{ secrets.TIMEWEB_APP_ID }}
               TOKEN: ${{ secrets.TIMEWEB_TOKEN }}
               REVALIDATE_SECRET: ${{ secrets.REVALIDATE_SECRET }}
+              YC_REGISTRY_ID: ${{secrets.YC_REGISTRY_ID}}
            run: |
-              curl -f -X PATCH "https://api.timeweb.cloud/api/v1/apps/${APP_ID}" \
+              curl --fail-with-body -X PATCH "https://api.timeweb.cloud/api/v1/apps/${APP_ID}" \
                  -H "Content-Type: application/json" \
                  -H "Authorization: Bearer ${TOKEN}" \
-                 -d '{
-                 "envs": {
-                    "REVALIDATE_SECRET": "'"${REVALIDATE_SECRET}"'"
+                 -d "{
+                 \"envs\": {
+                    \"REVALIDATE_SECRET\": \"${REVALIDATE_SECRET}\"
                  },
-                 "docker_image": "registry.yandexcloud.net/cn1krhiuq2hcasf486rr/marbelous",
-                 "docker_image_tag": "latest"
-                 }'
+                 \"docker_image\": \"registry.yandexcloud.net/${YC_REGISTRY_ID}/marbelous\",
+                 \"docker_image_tag\": \"latest\"
+                 }"
