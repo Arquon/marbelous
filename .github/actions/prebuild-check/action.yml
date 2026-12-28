@@ -1,0 +1,41 @@
+name: "Prebuild Check"
+description: "Generate Supabase types and run TypeScript check"
+
+inputs:
+   supabase_access_token:
+      required: true
+   supabase_project_id:
+      required: true
+   image_bucket:
+      required: true
+
+runs:
+   using: "composite"
+   steps:
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+           node-version: 24
+           cache: "npm"
+
+      - name: Install dependencies
+        shell: bash
+        run: npm ci
+
+      - name: Generate Supabase TypeScript types
+        shell: bash
+        env:
+           SUPABASE_ACCESS_TOKEN: ${{ inputs.supabase_access_token }}
+        run: |
+           mkdir -p src/shared/api/types
+           npx --yes supabase@^3.1.0 gen types typescript --project-id "${{ inputs.supabase_project_id }}" --schema public > src/shared/api/types/supabase.ts
+           echo "Generated Supabase TypeScript types"
+
+      - name: Types Check
+        shell: bash
+        env:
+           IMAGE_BUCKET: ${{ inputs.image_bucket }}
+        run: |
+           npx next typegen
+           npx tsc --noEmit
+           echo "Types checked successfully"

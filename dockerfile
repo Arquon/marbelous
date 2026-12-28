@@ -11,7 +11,8 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
 RUN --mount=type=secret,id=build_env,target=/app/.env \
-   npm run build
+   npm run build \
+   && rm -f /app/.next/standalone/.env /app/.next/standalone/.env.production
 
 FROM base AS runner
 WORKDIR /app

@@ -1,8 +1,6 @@
-import { diffusorService } from "@/entities/diffusor";
+import { diffusorService, parseDiffusorId } from "@/entities/diffusor";
 import { DiffusorInformation } from "./information/DiffusorInformation";
 import { notFound } from "next/navigation";
-import { getBlurDataURL } from "@/shared/lib/server";
-import { createSupabaseClient } from "@/shared/api";
 import { DiffusorView } from "./view/DiffusorView";
 import { DiffusorLayout } from "./DiffusorLayout";
 
@@ -12,25 +10,22 @@ type Props = {
 export const DiffusorContent = async ({ params }: Props) => {
    const { id } = await params;
 
-   const diffusorDetailed = await diffusorService.getDetailedDiffusor(+id);
+   const diffusorId = parseDiffusorId(id);
+
+   if (!diffusorId) {
+      notFound();
+   }
+
+   const diffusorDetailed = await diffusorService.getDetailedDiffusor(diffusorId);
 
    if (!diffusorDetailed) {
       notFound();
    }
 
-   const shouldUploadBlur = diffusorDetailed.images.some((image) => !image.blurDataURL);
-
-   const diffusorImages = await Promise.all(
-      diffusorDetailed.images.map(async (image) => ({
-         src: image.src,
-         blurDataURL: image.blurDataURL ?? (await getBlurDataURL({ src: image.src })),
-      })),
+   return (
+      <DiffusorLayout
+         media={<DiffusorView title={diffusorDetailed.name} images={diffusorDetailed.images} />}
+         info={<DiffusorInformation diffusor={diffusorDetailed} />}
+      />
    );
-
-   if (shouldUploadBlur) {
-      const supabase = await createSupabaseClient();
-      await supabase.from("diffusors").update({ images: diffusorImages }).eq("id", +id);
-   }
-
-   return <DiffusorLayout media={<DiffusorView images={diffusorImages} />} info={<DiffusorInformation diffusor={diffusorDetailed} />} />;
 };

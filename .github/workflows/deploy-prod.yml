@@ -8,36 +8,25 @@ jobs:
    build-and-push:
       runs-on: ubuntu-latest
       environment: production
-
       steps:
          - name: Checkout code
            uses: actions/checkout@v7
 
-         - name: Set up Docker Buildx
-           uses: docker/setup-buildx-action@v4
-
-         - name: Login to Yandex Cloud Registry
-           uses: docker/login-action@v4
+         - name: Pre build Check
+           uses: ./.github/actions/prebuild-check
            with:
-              registry: registry.yandexcloud.net
-              username: api_key
-              password: ${{ secrets.YC_API_KEY  }}
+              supabase_access_token: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+              supabase_project_id: ${{ secrets.SUPABASE_PROJECT_ID }}
+              image_bucket: ${{ vars.IMAGE_BUCKET }}
 
-         - name: Build and push Docker image
-           uses: docker/build-push-action@v7
-           env:
-              BUILD_ENV_DATA: ${{ secrets.ENV_FILE }}
+         - name: Build and Push
+           uses: ./.github/actions/build-and-push
            with:
-              context: .
-              file: ./Dockerfile
-              push: true
-              provenance: false
-              sbom: false
-              tags: |
-                 registry.yandexcloud.net/${{secrets.YC_REGISTRY_ID}}/marbelous:latest
-                 registry.yandexcloud.net/${{secrets.YC_REGISTRY_ID}}/marbelous:${{ github.sha }}
-              secret-envs: |
-                 build_env=BUILD_ENV_DATA
+              yc_api_key: ${{ secrets.YC_API_KEY }}
+              supabase_url: ${{ secrets.SUPABASE_URL }}
+              supabase_secret_key: ${{ secrets.SUPABASE_SECRET_KEY }}
+              image_bucket: ${{ vars.IMAGE_BUCKET }}
+              yc_registry_id: ${{ secrets.YC_REGISTRY_ID }}
    deploy:
       runs-on: ubuntu-latest
       environment: production
@@ -49,15 +38,26 @@ jobs:
               APP_ID: ${{ secrets.TIMEWEB_APP_ID }}
               TOKEN: ${{ secrets.TIMEWEB_TOKEN }}
               REVALIDATE_SECRET: ${{ secrets.REVALIDATE_SECRET }}
-              YC_REGISTRY_ID: ${{secrets.YC_REGISTRY_ID}}
+              SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+              SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+              YC_REGISTRY_ID: ${{ secrets.YC_REGISTRY_ID }}
            run: |
+              jq -n \
+                --arg revalidate_secret "${REVALIDATE_SECRET}" \
+                --arg supabase_url "${SUPABASE_URL}" \
+                --arg supabase_secret_key "${SUPABASE_SECRET_KEY}" \
+                --arg docker_image "registry.yandexcloud.net/${YC_REGISTRY_ID}/marbelous" \
+                '{
+                  envs: {
+                    REVALIDATE_SECRET: $revalidate_secret,
+                    SUPABASE_URL: $supabase_url,
+                    SUPABASE_SECRET_KEY: $supabase_secret_key
+                  },
+                  docker_image: $docker_image,
+                  docker_image_tag: "${{ github.sha }}"
+                }' > payload.json
+
               curl --fail-with-body -X PATCH "https://api.timeweb.cloud/api/v1/apps/${APP_ID}" \
                  -H "Content-Type: application/json" \
                  -H "Authorization: Bearer ${TOKEN}" \
-                 -d "{
-                 \"envs\": {
-                    \"REVALIDATE_SECRET\": \"${REVALIDATE_SECRET}\"
-                 },
-                 \"docker_image\": \"registry.yandexcloud.net/${YC_REGISTRY_ID}/marbelous\",
-                 \"docker_image_tag\": \"latest\"
-                 }"
+                 -d @payload.json

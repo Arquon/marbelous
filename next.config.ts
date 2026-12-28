@@ -27,6 +27,9 @@ const nextConfig: NextConfig = {
       qualities: [100, 75],
    },
    output: "standalone",
+   outputFileTracingIncludes: {
+      "**": ["./node_modules/sharp/**/*", "./node_modules/@img/**/*"],
+   },
    async headers() {
       if (process.env.DISABLE_INDEXING !== "true") {
          return [];

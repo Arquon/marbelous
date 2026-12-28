@@ -15,7 +15,7 @@ export const SwiperGallery = ({ images, swiperRef }: SwiperGalleryProps) => {
 
       if (index === -1) return;
 
-      swiperRef.current.slideTo(index);
+      swiperRef.current.slideToLoop(index);
    };
 
    return (

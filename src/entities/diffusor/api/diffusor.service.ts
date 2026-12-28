@@ -1,6 +1,7 @@
 import { cacheTag } from "next/cache";
-import type { DiffusorDetailed, DiffusorPreview } from "../model/type";
-import { createSupabaseClient } from "@/shared/api/client";
+import { createSupabaseClient } from "@/shared/api";
+import { diffusorDetailedSchema, diffusorPreviewSchema } from "../model/schema";
+import z from "zod";
 
 export const allDiffusorsTag = "diffusors";
 export const detailedDiffusorTags = (id: number) => [allDiffusorsTag, `diffusor-${id}`];
@@ -14,16 +15,21 @@ export const diffusorService = {
       const { data, error } = await supabase
          .from("diffusors")
          .select("id, name, description:preview_description, price:buyout_options->0->price, image:preview_image")
-         .order("id")
-         .overrideTypes<Array<{ price: number; image: DiffusorPreview["image"] }>>();
+         .order("id");
 
       if (error) {
          throw error;
       }
 
-      return data;
+      const parsedResult = z.array(diffusorPreviewSchema).safeParse(data);
+
+      if (!parsedResult.success) {
+         throw parsedResult.error;
+      }
+
+      return parsedResult.data;
    },
-   getDetailedDiffusor: async (id: number): Promise<DiffusorDetailed | null> => {
+   getDetailedDiffusor: async (id: number) => {
       "use cache";
       cacheTag(...detailedDiffusorTags(id));
 
@@ -32,13 +38,22 @@ export const diffusorService = {
          .from("diffusors")
          .select("id, name, description, aromaProfile:aroma_profile, aromaMood:aroma_mood, buyoutOptions:buyout_options, images")
          .eq("id", id)
-         .maybeSingle()
-         .overrideTypes<{ buyoutOptions: DiffusorDetailed["buyoutOptions"]; images: DiffusorDetailed["images"] }>();
+         .maybeSingle();
 
       if (error) {
          throw error;
       }
 
-      return data;
+      if (!data) {
+         return null;
+      }
+
+      const parsedResult = diffusorDetailedSchema.safeParse(data);
+
+      if (!parsedResult.success) {
+         throw parsedResult.error;
+      }
+
+      return parsedResult.data;
    },
 };

@@ -1,7 +1,6 @@
 "use client";
 
 import type { RefObject } from "react";
-import { useRef } from "react";
 import { SwiperNavigation } from "./SwiperNavigation";
 
 import type SwiperInstance from "swiper";
@@ -16,6 +15,7 @@ import { BlurImage } from "@/shared/ui/client";
 
 interface DiffusorSwiperProps {
    images: ImageWithBlurDataURL[];
+   title: string;
    refs: {
       defaultWrapperRef: RefObject<HTMLDivElement | null>;
       zoomWrapperRef: RefObject<HTMLDivElement | null>;
@@ -24,7 +24,7 @@ interface DiffusorSwiperProps {
    enableZoom: () => void;
 }
 
-export const DiffusorSwiper = ({ images, refs, swiperRef, enableZoom }: DiffusorSwiperProps) => {
+export const DiffusorSwiper = ({ images, refs, swiperRef, title, enableZoom }: DiffusorSwiperProps) => {
    const { defaultWrapperRef } = refs;
 
    const handlePrev = () => swiperRef.current?.slidePrev();
@@ -37,7 +37,7 @@ export const DiffusorSwiper = ({ images, refs, swiperRef, enableZoom }: Diffusor
    return (
       <>
          <div className="w-full h-full" ref={defaultWrapperRef}>
-            <Swiper className="w-full h-full" modules={[EffectFade]} loop effect="fade" slidesPerView={1} onSwiper={initSwiper}>
+            <Swiper className="w-full h-full" modules={[EffectFade]} loop={images.length > 1} effect="fade" slidesPerView={1} onSwiper={initSwiper}>
                {images.map((img) => (
                   <SwiperSlide className="w-full h-full" key={img.src}>
                      <BlurImage
@@ -45,7 +45,7 @@ export const DiffusorSwiper = ({ images, refs, swiperRef, enableZoom }: Diffusor
                         src={img.src}
                         sizes="100vw"
                         className="h-full w-full object-cover cursor-zoom-in"
-                        alt="Diffusor"
+                        alt={title}
                         loading="eager"
                         onClick={() => enableZoom()}
                      />

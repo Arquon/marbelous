@@ -8,40 +8,31 @@ jobs:
    build-and-push:
       runs-on: ubuntu-latest
       environment: development
-
       steps:
          - name: Checkout code
            uses: actions/checkout@v7
 
-         - name: Set up Docker Buildx
-           uses: docker/setup-buildx-action@v4
-
-         - name: Login to Yandex Cloud Registry
-           uses: docker/login-action@v4
+         - name: Pre build Check
+           uses: ./.github/actions/prebuild-check
            with:
-              registry: registry.yandexcloud.net
-              username: api_key
-              password: ${{ secrets.YC_API_KEY  }}
+              supabase_access_token: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+              supabase_project_id: ${{ secrets.SUPABASE_PROJECT_ID }}
+              image_bucket: ${{ vars.IMAGE_BUCKET }}
 
-         - name: Build and push Docker Image
-           uses: docker/build-push-action@v7
-           env:
-              BUILD_ENV_DATA: ${{ secrets.ENV_FILE }}
+         - name: Build and Push
+           uses: ./.github/actions/build-and-push
            with:
-              context: .
-              file: ./Dockerfile
-              push: true
-              provenance: false
-              sbom: false
-              tags: |
-                 registry.yandexcloud.net/${{secrets.YC_REGISTRY_ID}}/marbelous:latest
-                 registry.yandexcloud.net/${{secrets.YC_REGISTRY_ID}}/marbelous:${{ github.sha }}
-              secret-envs: |
-                 build_env=BUILD_ENV_DATA
+              yc_api_key: ${{ secrets.YC_API_KEY }}
+              supabase_url: ${{ secrets.SUPABASE_URL }}
+              supabase_secret_key: ${{ secrets.SUPABASE_SECRET_KEY }}
+              image_bucket: ${{ vars.IMAGE_BUCKET }}
+              disable_indexing: true
+              yc_registry_id: ${{ secrets.YC_REGISTRY_ID }}
+
    deploy:
       runs-on: ubuntu-latest
       environment: development
-      needs: [build-and-push]
+      needs: build-and-push
 
       steps:
          - name: Deploy to Yandex Serverless Containers
@@ -56,7 +47,7 @@ jobs:
               revision-memory: 512Mb
               revision-concurrency: 4
               revision-execution-timeout: 30
-              revision-container-port: 8080
               revision-env: |
                  REVALIDATE_SECRET=${{ secrets.REVALIDATE_SECRET }}
-                 DISABLE_INDEXING=true
+                 SUPABASE_URL=${{ secrets.SUPABASE_URL }}
+                 SUPABASE_SECRET_KEY=${{ secrets.SUPABASE_SECRET_KEY }}

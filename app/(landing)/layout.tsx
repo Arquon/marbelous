@@ -1,4 +1,4 @@
-import { MobileHeader } from "@/pages/landing/ui/mobile-header/MobileHeader";
+import { MobileHeader } from "@/pages/landing";
 import { Footer } from "@/widgets/footer";
 
 const Layout = ({ children }: LayoutProps<"/">) => {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 
 import type { ImageWithBlurDataURL } from "@/shared/lib";
 import { DiffusorSwiper } from "./DiffusorSwiper";
@@ -9,9 +9,10 @@ import type Swiper from "swiper";
 
 interface DiffusorSwiperProps {
    images: ImageWithBlurDataURL[];
+   title: string;
 }
 
-export const DiffusorView = ({ images }: DiffusorSwiperProps) => {
+export const DiffusorView = ({ images, title: diffusorTitle }: DiffusorSwiperProps) => {
    const defaultWrapperRef = useRef<HTMLDivElement>(null);
    const zoomWrapperRef = useRef<HTMLDivElement>(null);
 
@@ -29,9 +30,21 @@ export const DiffusorView = ({ images }: DiffusorSwiperProps) => {
       setIsZoomEnabled(false);
    };
 
+   useLayoutEffect(() => {
+      return () => {
+         document.body.style.overflow = "";
+      };
+   }, []);
+
    return (
       <>
-         <DiffusorSwiper enableZoom={enableZoom} images={images} refs={{ defaultWrapperRef, zoomWrapperRef }} swiperRef={mainSwiperRef} />
+         <DiffusorSwiper
+            enableZoom={enableZoom}
+            title={diffusorTitle}
+            images={images}
+            refs={{ defaultWrapperRef, zoomWrapperRef }}
+            swiperRef={mainSwiperRef}
+         />
          {isZoomEnabled && (
             <DiffusorSwiperZoom
                disableZoom={disableZoom}

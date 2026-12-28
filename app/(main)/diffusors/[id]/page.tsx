@@ -1,6 +1,6 @@
-import { diffusorService } from "@/entities/diffusor";
+import { diffusorService, parseDiffusorId } from "@/entities/diffusor";
 import { DiffusorSkeleton } from "@/pages/diffusor";
-import { DiffusorContent } from "@/pages/diffusor/ui/DiffusorContent";
+import { DiffusorContent } from "@/pages/diffusor";
 import { Container } from "@/shared/ui";
 import { Suspense } from "react";
 
@@ -12,13 +12,21 @@ export async function generateStaticParams() {
    const diffusors = await diffusorService.getAllDiffusors();
 
    return diffusors.map((diffusor) => ({
-      id: [String(diffusor.id)],
+      id: String(diffusor.id),
    }));
 }
 
 export async function generateMetadata({ params }: Props) {
    const { id } = await params;
-   const diffusorDetailed = await diffusorService.getDetailedDiffusor(+id);
+
+   const diffusorId = parseDiffusorId(id);
+
+   if (!diffusorId)
+      return {
+         title: "Товар не найден",
+      };
+
+   const diffusorDetailed = await diffusorService.getDetailedDiffusor(diffusorId);
 
    if (!diffusorDetailed)
       return {

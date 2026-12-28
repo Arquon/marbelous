@@ -1,4 +1,6 @@
-import type { Database } from "@/shared/api";
+import "server-only";
+
+import type { Database } from "./types/supabase";
 import { createClient } from "@supabase/supabase-js";
 
 const supabaseUrl = process.env.SUPABASE_URL;

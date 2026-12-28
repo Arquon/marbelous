@@ -1,6 +1,5 @@
-import { Container } from "@/shared/ui/container/Container";
 import { Socials } from "./socials/Socials";
-import { Logo } from "@/shared/ui";
+import { Container, Logo } from "@/shared/ui";
 
 interface FooterProps {}
 

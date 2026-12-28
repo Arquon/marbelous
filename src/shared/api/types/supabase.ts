@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.18"
+    PostgrestVersion: "17.2"
   }
   public: {
     Tables: {
@@ -18,38 +18,39 @@ export type Database = {
         Row: {
           aroma_mood: string
           aroma_profile: string
-          buyout_options: Json
+          buyout_options: NonNullable<Json>
           created_at: string
           description: string
           id: number
-          images: Json
+          images: NonNullable<Json>
           name: string
           preview_description: string
-          preview_image: Json | null
+          preview_image: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           aroma_mood: string
           aroma_profile: string
-          buyout_options: Json
+          buyout_options: NonNullable<Json>
           created_at?: string
           description: string
           id?: number
-          images: Json
+          images: NonNullable<Json>
           name: string
           preview_description: string
-          preview_image?: Json | null
+          preview_image: NonNullable<Json>
         }
         Update: {
           aroma_mood?: string
           aroma_profile?: string
-          buyout_options?: Json
+          buyout_options?: NonNullable<Json>
           created_at?: string
           description?: string
           id?: number
-          images?: Json
+          images?: NonNullable<Json>
           name?: string
           preview_description?: string
-          preview_image?: Json | null
+          preview_image?: NonNullable<Json>
         }
         Relationships: []
       }

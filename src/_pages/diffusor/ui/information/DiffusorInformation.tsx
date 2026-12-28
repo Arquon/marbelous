@@ -1,6 +1,6 @@
 "use client";
 
-import type { DiffusorDetailed } from "@/entities/diffusor/model/type";
+import type { DiffusorDetailed } from "@/entities/diffusor";
 import { Select } from "@/shared/ui";
 import { useState } from "react";
 

@@ -7,5 +7,5 @@ export type CustomComponentProps<E extends ElementType, OwnProps extends ObjectT
 
 export type ImageWithBlurDataURL = {
    src: string;
-   blurDataURL?: string;
+   blurDataURL: string;
 };

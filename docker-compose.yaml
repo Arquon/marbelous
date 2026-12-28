@@ -6,6 +6,8 @@ services:
          dockerfile: Dockerfile
          secrets:
             - build_env
+      env_file:
+         - .env
       ports:
          - "8080:8080"
 

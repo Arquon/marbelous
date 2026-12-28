@@ -14,7 +14,7 @@ export function useNavigationLink({ href }: UseNavigationLinkQueryParams) {
    const onClick = (event: MouseEvent) => {
       const [hrefPath, anchor] = href.split("#");
 
-      if (pathName !== hrefPath) {
+      if (pathName !== hrefPath || !anchor) {
          return;
       }
 

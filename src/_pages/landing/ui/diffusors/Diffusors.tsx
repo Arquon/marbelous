@@ -1,5 +1,5 @@
 import { DiffusorItem, diffusorService } from "@/entities/diffusor";
-import { Container } from "@/shared/ui/container/Container";
+import { Container } from "@/shared/ui";
 
 interface DiffusorsProps {}
 

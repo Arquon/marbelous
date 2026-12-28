@@ -21,7 +21,7 @@ export const BlurImage = ({ className: propsClassName, blurDataURL, alt, ...rest
 
    return (
       <>
-         {blurDataURL && <Image unoptimized src={blurDataURL} fill className={blurClassName} alt={alt} />}
+         {blurDataURL && <Image unoptimized src={blurDataURL} fill className={blurClassName} alt="" />}
 
          <Image
             {...restProps}

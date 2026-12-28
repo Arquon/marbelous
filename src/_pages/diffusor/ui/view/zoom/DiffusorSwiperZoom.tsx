@@ -121,7 +121,7 @@ export const DiffusorSwiperZoom = ({ images, refs, mainSwiperRef, disableZoom }:
       <ZoomContainer containerRef={containerRef}>
          <ZoomOverlay handleNext={handleNext} handlePrev={handlePrev} onClose={onClose} />
          <div className="w-[min(100cqw,calc(100cqh*4/3))] aspect-[4/3]" ref={zoomWrapperRef}>
-            <Swiper className="h-full w-full" modules={[EffectFade]} loop effect="fade" slidesPerView={1} onSwiper={swiperInit}>
+            <Swiper className="h-full w-full" modules={[EffectFade]} loop={images.length > 1} effect="fade" slidesPerView={1} onSwiper={swiperInit}>
                {images.map((img) => (
                   <SwiperSlide className="w-full h-full" key={img.src}>
                      <BlurImage

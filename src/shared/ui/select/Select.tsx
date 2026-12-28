@@ -1,3 +1,5 @@
+"use client";
+
 import type { CustomComponentProps } from "@/shared/lib";
 import type { ChangeEvent, ReactNode } from "react";
 
@@ -22,7 +24,7 @@ export const Select = <T extends number | string>({ options, label, value, onCha
 
    return (
       <label className="block mb-6">
-         <p className="text-sm font-light mb-1">{label}</p>
+         <span className="text-sm font-light mb-1">{label}</span>
          <select
             className="bg-light font-light pl-2.5 pr-7.5 py-1 text-sm w-37.5 border-1 border-border rounded-sm"
             {...restProps}
