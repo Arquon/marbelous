@@ -1,4 +1,4 @@
-import type { ImageWithBlurDataURL } from "@/shared/lib";
+import type { ImageWithBlurDataURL } from "@/shared/validation";
 import Image from "next/image";
 import type { RefObject } from "react";
 import type Swiper from "swiper";
@@ -29,7 +29,7 @@ export const SwiperGallery = ({ images, swiperRef }: SwiperGalleryProps) => {
                <Image
                   src={image.src}
                   blurDataURL={image.blurDataURL}
-                  placeholder="blur"
+                  placeholder={image.blurDataURL ? "blur" : "empty"}
                   alt="Diffusor"
                   fill
                   sizes="100px"

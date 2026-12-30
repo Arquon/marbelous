@@ -9,7 +9,7 @@ import { EffectFade } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/effect-fade";
 
-import type { ImageWithBlurDataURL } from "@/shared/lib";
+import type { ImageWithBlurDataURL } from "@/shared/validation";
 import { SwiperGallery } from "./SwiperGallery";
 import { BlurImage } from "@/shared/ui/client";
 

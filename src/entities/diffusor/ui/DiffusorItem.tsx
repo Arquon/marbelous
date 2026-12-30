@@ -13,7 +13,15 @@ export const DiffusorItem = async ({ diffusor, sizes = "(max-width: 640px) 100vw
    return (
       <Link className="flex flex-col text-center" href={`/diffusors/${id}`}>
          <div className="w-full aspect-[360/370] relative mb-5">
-            <Image src={image.src} blurDataURL={image.blurDataURL} placeholder="blur" alt={name} fill className="object-cover" sizes={sizes} />
+            <Image
+               src={image.src}
+               blurDataURL={image.blurDataURL}
+               placeholder={image.blurDataURL ? "blur" : "empty"}
+               alt={name}
+               fill
+               className="object-cover"
+               sizes={sizes}
+            />
          </div>
          <span className="mb-2 font-bold text-xl">{name}</span>
 

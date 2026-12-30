@@ -1,6 +1,7 @@
-export { diffusorService, allDiffusorsTag, detailedDiffusorTags } from "./api/diffusor.service";
+export { diffusorService, allDiffusorsTag, detailedDiffusorTag } from "./api/diffusor.service";
 
 export { DiffusorItem } from "./ui/DiffusorItem";
 
-export { type DiffusorDetailed, type DiffusorPreview } from "./model/schema";
-export { parseDiffusorId } from "./model/utils";
+export { diffusorSchema, diffusorDetailedSchema, type DiffusorDetailed, type DiffusorPreview } from "./model/schema";
+export { calculateDiffusorImagesWithBlur } from "./model/utils";
+export { parseDiffusorId, parseDBToDomain, parseDomainToDB } from "./model/parser";

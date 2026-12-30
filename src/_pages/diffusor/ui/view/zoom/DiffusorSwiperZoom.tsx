@@ -6,7 +6,7 @@ import { ZoomOverlay } from "./ZoomOverlay";
 import type { RefObject } from "react";
 import { useLayoutEffect, useRef } from "react";
 import type SwiperInstance from "swiper";
-import type { ImageWithBlurDataURL } from "@/shared/lib";
+import type { ImageWithBlurDataURL } from "@/shared/validation";
 import { BlurImage } from "@/shared/ui/client";
 
 interface SwiperZoomProps {
@@ -27,7 +27,6 @@ export const DiffusorSwiperZoom = ({ images, refs, mainSwiperRef, disableZoom }:
 
    const handlePrev = () => swiperRef.current?.slidePrev();
    const handleNext = () => {
-      console.log("handleNext", swiperRef.current);
       swiperRef.current?.slideNext();
    };
 

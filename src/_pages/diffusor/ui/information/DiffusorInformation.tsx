@@ -11,7 +11,7 @@ interface DiffusorInformationProps {
 export const DiffusorInformation = ({ diffusor }: DiffusorInformationProps) => {
    const [currentBuyoutOption, setCurrentBuyoutOption] = useState(diffusor.buyoutOptions[0]);
 
-   const formattedPrice = currentBuyoutOption.price.toLocaleString("ru-Ru");
+   const formattedPrice = currentBuyoutOption.price.toLocaleString("ru-RU");
 
    const selectCurrentBuyoutOption = (stringPrice: string) => {
       const selectedBuyoutOption = diffusor.buyoutOptions.find((option) => option.price === +stringPrice);

@@ -1,7 +1,26 @@
-const DIFFUSOR_ID_REGEX = /^[1-9]\d{0,4}$/;
+import { getBlurDataURL } from "@/shared/lib/server";
+import type { ImageWithBlurDataURL } from "@/shared/validation";
 
-export function parseDiffusorId(raw: string) {
-   if (!DIFFUSOR_ID_REGEX.test(raw)) return null;
-   const id = Number(raw);
-   return id <= 32767 ? id : null;
+type CalculateDiffusorBlurImagesParams = {
+   images: ImageWithBlurDataURL[];
+   previewImage: ImageWithBlurDataURL;
+};
+
+export async function calculateDiffusorImagesWithBlur({ images, previewImage }: CalculateDiffusorBlurImagesParams) {
+   const shouldUploadBlurImages = images.some((image) => !image.blurDataURL) || !previewImage.blurDataURL;
+
+   if (!shouldUploadBlurImages) return { images: null, previewImage: null, shouldUploadBlurImages };
+
+   const ensureBlurDataURL = async (image: ImageWithBlurDataURL) => {
+      if (image.blurDataURL) return image;
+      return { ...image, blurDataURL: await getBlurDataURL({ src: image.src }) };
+   };
+
+   const imagesPromises = images.map(ensureBlurDataURL);
+
+   const previewImagePromise = ensureBlurDataURL(previewImage);
+
+   const [previewImageResult, ...imagesResult] = await Promise.all([previewImagePromise, ...imagesPromises]);
+
+   return { images: imagesResult, previewImage: previewImageResult, shouldUploadBlurImages };
 }

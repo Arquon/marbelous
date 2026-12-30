@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, useRef, useState } from "react";
 
-import type { ImageWithBlurDataURL } from "@/shared/lib";
+import type { ImageWithBlurDataURL } from "@/shared/validation";
 import { DiffusorSwiper } from "./DiffusorSwiper";
 import { DiffusorSwiperZoom } from "./zoom/DiffusorSwiperZoom";
 import type Swiper from "swiper";

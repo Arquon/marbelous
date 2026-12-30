@@ -18,7 +18,6 @@ export const BackgroundAppear = ({ children }: BackgroundAppearProps) => {
       const observer = new IntersectionObserver(
          (entries) => {
             entries.forEach((entry) => {
-               console.log({ entry });
                if (entry.isIntersecting) {
                   element.style.opacity = "0";
                   observer.disconnect();
@@ -31,7 +30,7 @@ export const BackgroundAppear = ({ children }: BackgroundAppearProps) => {
       observer.observe(element);
 
       return () => {
-         element.style.opacity = "100";
+         element.style.opacity = "1";
          observer.disconnect();
       };
    }, []);

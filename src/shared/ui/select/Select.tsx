@@ -24,7 +24,7 @@ export const Select = <T extends number | string>({ options, label, value, onCha
 
    return (
       <label className="block mb-6">
-         <span className="text-sm font-light mb-1">{label}</span>
+         <span className="text-sm font-light mb-1 block">{label}</span>
          <select
             className="bg-light font-light pl-2.5 pr-7.5 py-1 text-sm w-37.5 border-1 border-border rounded-sm"
             {...restProps}

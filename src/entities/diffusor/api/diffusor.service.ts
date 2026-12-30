@@ -1,10 +1,11 @@
 import { cacheTag } from "next/cache";
 import { createSupabaseClient } from "@/shared/api";
-import { diffusorDetailedSchema, diffusorPreviewSchema } from "../model/schema";
+import { diffusorDetailedSchema, diffusorPreviewSchema, type DiffusorFields } from "../model/schema";
 import z from "zod";
+import { parseDBToDomain, parseDomainToDB } from "../model/parser";
 
 export const allDiffusorsTag = "diffusors";
-export const detailedDiffusorTags = (id: number) => [allDiffusorsTag, `diffusor-${id}`];
+export const detailedDiffusorTag = (id: number) => `diffusor-${id}`;
 
 export const diffusorService = {
    getAllDiffusors: async () => {
@@ -12,31 +13,29 @@ export const diffusorService = {
       cacheTag(allDiffusorsTag);
 
       const supabase = await createSupabaseClient();
-      const { data, error } = await supabase
-         .from("diffusors")
-         .select("id, name, description:preview_description, price:buyout_options->0->price, image:preview_image")
-         .order("id");
+      const { data, error } = await supabase.from("diffusors").select("id, name, preview_description, buyout_options, preview_image").order("id");
 
       if (error) {
          throw error;
       }
 
-      const parsedResult = z.array(diffusorPreviewSchema).safeParse(data);
+      const parsedResult = data.map(parseDBToDomain);
+      const validatedResult = z.array(diffusorPreviewSchema).safeParse(parsedResult);
 
-      if (!parsedResult.success) {
-         throw parsedResult.error;
+      if (!validatedResult.success) {
+         throw validatedResult.error;
       }
 
-      return parsedResult.data;
+      return validatedResult.data;
    },
    getDetailedDiffusor: async (id: number) => {
       "use cache";
-      cacheTag(...detailedDiffusorTags(id));
+      cacheTag(detailedDiffusorTag(id));
 
       const supabase = await createSupabaseClient();
       const { data, error } = await supabase
          .from("diffusors")
-         .select("id, name, description, aromaProfile:aroma_profile, aromaMood:aroma_mood, buyoutOptions:buyout_options, images")
+         .select("id, name, description, aroma_profile, aroma_mood, buyout_options, images")
          .eq("id", id)
          .maybeSingle();
 
@@ -48,12 +47,23 @@ export const diffusorService = {
          return null;
       }
 
-      const parsedResult = diffusorDetailedSchema.safeParse(data);
+      const parsedResult = parseDBToDomain(data);
+      const validatedResult = diffusorDetailedSchema.safeParse(parsedResult);
 
-      if (!parsedResult.success) {
-         throw parsedResult.error;
+      if (!validatedResult.success) {
+         throw validatedResult.error;
       }
 
-      return parsedResult.data;
+      return validatedResult.data;
+   },
+   updateDiffusor: async (id: number, diffusorFields: Partial<DiffusorFields>) => {
+      const parsedFields = parseDomainToDB(diffusorFields);
+
+      const supabase = await createSupabaseClient();
+      const { error } = await supabase.from("diffusors").update(parsedFields).eq("id", id);
+
+      if (error) {
+         throw error;
+      }
    },
 };
